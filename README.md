@@ -365,11 +365,11 @@ Returns: "aaI0STWSCONm123.4c567.89#" (from stored values) + CRC if requested
 
 ### Set the Anemometer conversion:
 
-Request: "aaI0WSSTm123.4c567.89?#"  ("aaI0WSSTm123.4c567.89?38#" with CRC) Where 123.4 is the gradient and 567.89 is the constant (y=mx+c)
+Request: "aaI0WSSETm123.4c567.89?#"  ("aaI0WSSTm123.4c567.89?38#" with CRC) Where 123.4 is the gradient and 567.89 is the constant (y=mx+c)
 
 Returns: "aaI0STWSSETm123.4c567.89#" (set to the new values) + CRC if requested
 
-Request: "aaI0WSSTm1c0?#" or "aaI0WSSTm1c0?da#" with CRC to set m= 1 and c=0. This is useful for initial testing.
+Request: "aaI0WSSETm1c0?#" or "aaI0WSSETm1c0?da#" with CRC to set m= 1 and c=0. This is useful for initial testing.
 
 ### Wind Vane data:
 
@@ -421,11 +421,11 @@ Returns: "aaI0STIRCONm123.4c567.89#" (from stored values) + CRC if requested
 
 ### Set the Irradiance conversion:
 
-Request: "aaI0IRSTm123.4c567.89?#"  ("aaI0IRSTm123.4c567.89?38#" with CRC) Where 123.4 is the gradient and 567.89 is the constant (y=mx+c)
+Request: "aaI0IRSETm123.4c567.89?#"  ("aaI0IRSTm123.4c567.89?38#" with CRC) Where 123.4 is the gradient and 567.89 is the constant (y=mx+c)
 
 Returns: "aaI0STIRSETm123.4c567.89#" (set to the new values) + CRC if requested
 
-Request: "aaI0IRSTm1c0?#" or "aaI0IRSTm1c0?da#" with CRC to set m= 1 and c=0. This is useful for initial testing.
+Request: "aaI0IRSETm1c0?#" or "aaI0IRSETm1c0?da#" with CRC to set m= 1 and c=0. This is useful for initial testing.
 
 
 # Release Notes
