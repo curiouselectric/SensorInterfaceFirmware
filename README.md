@@ -411,6 +411,21 @@ There are no extra commands.
 
 Voltage, Current, Power and cumulative Energy are monitored.
 
+## 'IR' DIY Solar Irradiance Sensor
+
+### What is Irradiance conversion?:
+
+Request: "aaI0IRCON?#" ("aaI0WSCON?41#" with CRC)
+
+Returns: "aaI0STIRCONm123.4c567.89#" (from stored values) + CRC if requested
+
+### Set the Irradiance conversion:
+
+Request: "aaI0IRSTm123.4c567.89?#"  ("aaI0IRSTm123.4c567.89?38#" with CRC) Where 123.4 is the gradient and 567.89 is the constant (y=mx+c)
+
+Returns: "aaI0STIRSETm123.4c567.89#" (set to the new values) + CRC if requested
+
+Request: "aaI0IRSTm1c0?#" or "aaI0IRSTm1c0?da#" with CRC to set m= 1 and c=0. This is useful for initial testing.
 
 
 # Release Notes
