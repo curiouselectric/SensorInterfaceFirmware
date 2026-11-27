@@ -421,7 +421,9 @@ Returns: "aaI0STIRCONm123.4c567.89#" (from stored values) + CRC if requested
 
 ### Set the Irradiance conversion:
 
-Request: "aaI0IRSETm123.4c567.89?#"  ("aaI0IRSETm123.4c567.89?38#" with CRC) Where 123.4 is the gradient and 567.89 is the constant (y=mx+c)
+Note: The conversion here is y = (x/m)+c, as the value from the ADC is large.
+
+Request: "aaI0IRSETm123.4c567.89?#"  ("aaI0IRSETm123.4c567.89?38#" with CRC) Where 123.4 is the gradient divisor and 567.89 is the constant (y=(x/m)+c)
 
 Returns: "aaI0STIRSETm123.4c567.89#" (set to the new values) + CRC if requested
 
