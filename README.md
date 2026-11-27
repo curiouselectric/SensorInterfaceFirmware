@@ -433,3 +433,4 @@ Request: "aaI0IRSETm1c0?#" or "aaI0IRSETm1c0?da#" with CRC to set m= 1 and c=0. 
 Version   |Date    |Main Changes     | Notes
 -------|-------|-------|----
 1.9    |4/11/2026     | Updated code for wind interface sensor.     | Added LF/CR ability. Sorted issue with min/max values. Sorted issue with vane training mode crashing
+1.10    |27/11/2026     | Updated code for DIY irradiance sensor.     | Combined code from prototype. Added DIY IRR functions. 
