@@ -440,7 +440,7 @@ The temperature conversion parameters are hard programmed along with the firmwar
 ```
 ### Irradiance Proportional Analogue Output:
 
-The DIY Irradiance sensor has an analogue output that is proportional to the irradiance. This is broken out to a screw terminal black from pin 6.
+The DIY Irradiance sensor has an analogue output that is proportional to the irradiance. This is broken out to a screw terminal block from pin 6.
 
 The analogue value uses the PWM output with analogWrite() command. This only gives 256 levels between 0 and Vcc. In the config.h file the maximum irradiance (which gives and analogue output of Vcc) is set. For standard set up this is set to 2000 w/m2, so Vcc/2 = 1000W/m2 which is a typical bright sunny day output and leaves a bit of headroom.
 ```
