@@ -429,9 +429,9 @@ Returns: "aaI0STIRSETm123.4c567.89#" (set to the new values) + CRC if requested
 
 Request: "aaI0IRSETm1c0?#" or "aaI0IRSETm1c0?da#" with CRC to set m= 1 and c=0. This is useful for initial testing.
 
-### Switch On/Off Temperature Conversion:
+### Switch On/Off Temperature Compensation:
 
-The temperature conversion parameters are hard programmed along with the firmware. If you want to switch the temperature conversion on or off then you need to change the parameters in the config.h file:
+The temperature conversion parameters are hard programmed along with the firmware. Temperature is read by an on-board [LM75B temperature sensor](https://www.nxp.com/docs/en/data-sheet/LM75B.pdf). This only reads in steps of 0.5C, but that is enough to provide simple temperature compensation for the readings. If you want to switch the temperature conversion on or off then you need to change the parameters in the config.h file:
 
 ```
 #define APPLY_TEMP_COMP     true  // Do you want the irradiance compensated for temperature?
