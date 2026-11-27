@@ -431,9 +431,9 @@ Request: "aaI0IRSETm1c0?#" or "aaI0IRSETm1c0?da#" with CRC to set m= 1 and c=0. 
 
 The temperature conversion parameters are hard programmed along with the firmware. If you want to switch the temperature conversion on or off then you need to change the parameters in the config.h file:
 
-''' #define APPLY_TEMP_COMP     true  // Do you want the irradiance compensated for temperature?
+``` #define APPLY_TEMP_COMP     true  // Do you want the irradiance compensated for temperature?
 #define TEMP_COMP_VAL       0.18  // % change in short circuit current away from rated temperature
-#define RATED_TEMP          25.0  // Datasheet value about temperature rating '''
+#define RATED_TEMP          25.0  // Datasheet value about temperature rating ```
 
 
 # Release Notes
