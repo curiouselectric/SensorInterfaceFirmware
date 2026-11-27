@@ -433,7 +433,7 @@ The temperature conversion parameters are hard programmed along with the firmwar
 
 ``` #define APPLY_TEMP_COMP     true  // Do you want the irradiance compensated for temperature?
 #define TEMP_COMP_VAL       0.18  // % change in short circuit current away from rated temperature
-#define RATED_TEMP          25.0  // Datasheet value about temperature rating ```
+#define RATED_TEMP          25.0  // Datasheet value about temperature rating '''
 
 
 # Release Notes
