@@ -214,6 +214,24 @@ Request: "aaI*ID?^^#"  The * value can be anything.
 
 Returns: "aaIXID:X?^^#"   // Where X is the device ID + CRC if requested
 
+## Switch on/off error messaging
+
+This command switches on or off the any failure messages from the device. This is needed if there is more than one interface on the serial lines, as a fail request will happen when the wrong ID is sent and this will confuse the messaging back from any other devices. By default the error message should be OFF.
+
+Request: "aaI*ERRON?^^#"  The * value is the device ID.
+
+Returns: "aaI*ERRON#"   // Where * is the device ID 
+
+Request: "aaI*ERROFF?^^#"  The * value is the device ID.
+
+Returns: "aaI*ERROFF#"   // Where * is the device ID 
+
+If you have more than one serial device on the serial line there are a few things you need to do. The Rx line from the controlling microcontroller must have a pull up resistor of value between 2.2K ohms and 4.7K ohms. Then to each of the Tx lines of the downstream interface boards you need a Schottky diode with the from the Rx of the controlling microcontroller (anode side) towards the Tx line of the downstream (cathode side). Like this:
+
+Rx of controller ->|- Tx of each interface board
+
+This allows the Tx to pull down the line, but does not block any other interface from doing the same.
+
 ## Request Data from ONE sensor parameter (including max and min):
 
 This firmware has been designed to read different sensors, including some sensors which have two or more different parameters (such as temperature, humidity and pressure). To do this each parameter is stored on a 'channel'. The number of channels and data returned will depend upon the sensor type. For example the soil moisture and temperature sensor will use channel 00 for the moisture reading and channel 01 for the temperature.
@@ -365,11 +383,11 @@ Returns: "aaI0STWSCONm123.4c567.89#" (from stored values) + CRC if requested
 
 ### Set the Anemometer conversion:
 
-Request: "aaI0WSSTm123.4c567.89?#"  ("aaI0WSSTm123.4c567.89?38#" with CRC) Where 123.4 is the gradient and 567.89 is the constant (y=mx+c)
+Request: "aaI0WSSETm123.4c567.89?#"  ("aaI0WSSETm123.4c567.89?38#" with CRC) Where 123.4 is the gradient and 567.89 is the constant (y=mx+c)
 
 Returns: "aaI0STWSSETm123.4c567.89#" (set to the new values) + CRC if requested
 
-Request: "aaI0WSSTm1c0?#" or "aaI0WSSTm1c0?da#" with CRC to set m= 1 and c=0. This is useful for initial testing.
+Request: "aaI0WSSETm1c0?#" or "aaI0WSSETm1c0?da#" with CRC to set m= 1 and c=0. This is useful for initial testing.
 
 ### Wind Vane data:
 
@@ -411,6 +429,42 @@ There are no extra commands.
 
 Voltage, Current, Power and cumulative Energy are monitored.
 
+## 'IR' DIY Solar Irradiance Sensor
+
+### What is Irradiance conversion?:
+
+Request: "aaI0IRCON?#" ("aaI0WSCON?41#" with CRC)
+
+Returns: "aaI0STIRCONm123.4c567.89#" (from stored values) + CRC if requested
+
+### Set the Irradiance conversion:
+
+Note: The conversion here is y = (x/m)+c, as the value from the ADC is large.
+
+Request: "aaI0IRSETm123.4c567.89?#"  ("aaI0IRSETm123.4c567.89?38#" with CRC) Where 123.4 is the gradient divisor and 567.89 is the constant (y=(x/m)+c)
+
+Returns: "aaI0STIRSETm123.4c567.89#" (set to the new values) + CRC if requested
+
+Request: "aaI0IRSETm1c0?#" or "aaI0IRSETm1c0?da#" with CRC to set m= 1 and c=0. This is useful for initial testing.
+
+### Switch On/Off Temperature Compensation:
+
+The temperature conversion parameters are hard programmed along with the firmware. Temperature is read by an on-board [LM75B temperature sensor](https://www.nxp.com/docs/en/data-sheet/LM75B.pdf). This only reads in steps of 0.5C, but that is enough to provide simple temperature compensation for the readings. If you want to switch the temperature conversion on or off then you need to change the parameters in the config.h file:
+
+```
+#define APPLY_TEMP_COMP     true  // Do you want the irradiance compensated for temperature?
+#define TEMP_COMP_VAL       0.18  // % change in short circuit current away from rated temperature
+#define RATED_TEMP          25.0  // Datasheet value about temperature rating
+```
+### Irradiance Proportional Analogue Output:
+
+The DIY Irradiance sensor has an analogue output that is proportional to the irradiance. This is broken out to a screw terminal block from pin 6.
+
+The analogue value uses the PWM output with analogWrite() command. This only gives 256 levels between 0 and Vcc. In the config.h file the maximum irradiance (which gives and analogue output of Vcc) is set. For standard set up this is set to 2000 w/m2, so Vcc/2 = 1000W/m2 which is a typical bright sunny day output and leaves a bit of headroom. There is a 10k resistor and 100nF capacitor on the pin output to create a low pass filter with a cut-off frequency of 150Hz. This smooths the PWM to give a better analogue voltage level.
+```
+#define MAX_IRRADIANCE      2000    // This is the value for the PWM output being Vcc. So 1000W/m2 is Vcc/2
+```
+You can alter this, but you would need to adjust the config.h file and the recompile and upload the new firmware.
 
 
 # Release Notes
@@ -418,3 +472,4 @@ Voltage, Current, Power and cumulative Energy are monitored.
 Version   |Date    |Main Changes     | Notes
 -------|-------|-------|----
 1.9    |4/11/2026     | Updated code for wind interface sensor.     | Added LF/CR ability. Sorted issue with min/max values. Sorted issue with vane training mode crashing
+1.10    |27/11/2026     | Updated code for DIY irradiance sensor.     | Combined code from prototype. Added DIY IRR functions. 
