@@ -30,7 +30,12 @@ public:
   float wind_speed_conv_m;  // The conversion is y=mx+c, with the m and c here.
   float wind_speed_conv_c;
 #endif
-  
+
+#ifdef SOLAR_IRRADIANCE_SENSOR
+  float irradiance_conv_m;  // The conversion is y=mx+c, with the m and c here.
+  float irradiance_conv_c;
+#endif
+
   // This is the constructor
   data_channel() {
     data_send_time = 0;

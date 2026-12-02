@@ -4,12 +4,12 @@
 #include <Wire.h>
 
 // Define which sensor the unit is connected to.
-// Please see https://github.com/curiouselectric/RS485InterfaceBoard for list of options
+// Please see https://github.com/curiouselectric/SensorInterfaceFirmware  for list of options
 
 //#define SOIL_MOISTURE_SENSOR      // For the solar moisture sensor
 //#define PAR_SENSOR                // For the PAR (Photosynthetically Active Radiation) sensor
-#define WIND_SENSOR               // For the Wind Speed and Vane sensor
-//#define SOLAR_IRRADIANCE_SENSOR   // For the DIY Solar Irradiance Sensor
+//#define WIND_SENSOR               // For the Wind Speed and Vane sensor
+#define SOLAR_IRRADIANCE_SENSOR   // For the DIY Solar Irradiance Sensor
 //#define SOLAR_RS485_SENSOR        // For the RS485 Solar Pyranometer (PYR-20)
 //#define PZEM_003_RS485_SENSOR     // For the Peacefair RS485 DC V/I/Power Sensor
 //#define PZEM_017_RS485_SENSOR       // For the Peacefair RS485 DC V/I/Power Sensor (external Current Sensor)
@@ -17,7 +17,7 @@
 //#define PZEM_016_RS485_SENSOR     // For the Peacefair RS485 AC V/I/Power Sensor (external Current Sensor)
 
 // Hardware Definitions
-#define SOFTWARE_VERSION "1.9"  // Defines which version of software - to control updates if needed
+#define SOFTWARE_VERSION "1.10"  // Defines which version of software - to control updates if needed
 
 // I2C Devices:
 //#define I2C_TEMP_HUMID  // set this if there is an I2C sensor attached for temperature and humidity (comment out if its not available)
@@ -43,6 +43,9 @@ const long int baud_rates[MAX_BAUD_RATES] = { 1200, 4800, 9600, 57600, 115200 };
 
 // ******** add CRC check  ***************************************************************
 //#define ADD_CRC_CHECK         // Define this to add CRC check to incomming and outgoing messages
+
+// Error flag location
+#define ERROR_FLAG_LOCATION 250  // EEPROM location of this value (1 byte)
 
 // Sending data info
 #define EEPROM_SEND_DATA 120  // EEPROM location of this value (1 byte)
@@ -109,13 +112,42 @@ const String FAIL_STRING = "aaFAIL";
 #define EEPROM_WIND_CON_C 110  // EEPROM location of this value (2 bytes)
 #endif
 
-// // Definitions for DIY Solar Irradiance Sensor version
 #ifdef SOLAR_IRRADIANCE_SENSOR
-#define NUM_CHANNELS 2         // This will depends upon the sensor - this holds the wind speed data (wind vane data is help seperately)
-#define SENSOR_TYPE "IR"       // Solar IRradiance Sensor
-#define USE_RS485_POWER false  // we dont have the step up converter on this board
-#define FREQ_PIN 2
-#define VANE_PIN A3
+// // Definitions for DIY Solar Irradiance Sensor version
+  // **Analog Output
+  // Only have 256 levels for the analog output.
+  // Need to know Vcc to get absolute value
+  // This gives headroom for > 1000W/m2
+  // Can output up to MAX_IRRADIANCE W/m2 MAX
+  // Example: So 1000 W/m2 = 256*1000/MAX_IRRADIANCE = 128 = Vcc/ 2 (for MAX_IRRADIANCE = 2000 W/m2)
+  // Example: So 100 W/m2 = 256*100/MAX_IRRADIANCE = 12.8 (or 12 in discrete levels) (for MAX_IRRADIANCE = 2000 W/m2)
+  // Adjust the PWM according to this.
+  // solar_data.data_1s is the float value in W/m2
+  // So PWM value is:
+  // PWM_float = ( 256.0 * solar_data.data_1s ) / (float)MAX_IRRADIANCE;
+  // Then convert to an INT
+  // analogWrite(ANALOG_OUT_PIN, PWM_float);
+
+  //  Details on the design of this device are here:
+  //  https://www.re-innovation.co.uk/docs/low-cost-diy-solar-irradiance-sensor-for-pv-system-monitoring/
+#define NUM_CHANNELS        2       // This will depends upon the sensor - this holds the irradiance (0) and the temperature data (1)
+#define SENSOR_TYPE         "IR"    // Solar IRradiance Sensor
+#define USE_RS485_POWER     false   // we dont have the step up converter on this board
+#define MCP_ADDRESS         0x68    // Address of the I2C ADC connected to the PCB
+#define M_CONV_INIT         10.0    // Initialisation value is EEPROM not previously set
+#define C_CONV_INIT         0.0     // Initialisation value is EEPROM not previously set
+#define CONV_M_EEPROM_LOC   100      // EEPROM location for  save
+#define CONV_C_EEPROM_LOC   110      // EEPROM location for  save
+
+#define TEMP_READ_S         1         // When to read the data from this sensor (0 = 100mS, 1 = 1S, 2 = 10S, 3 = 60s, 4 = 600s, 5 = 3600s)  - Note: cannot use 100mS due to data delays
+#define APPLY_TEMP_COMP     true  // Do you want the irradiance compensated for temperature?
+#define TEMP_COMP_VAL       0.18  // % change in short circuit current away from rated temperature
+#define RATED_TEMP          25.0  // Datasheet value about temperature rating
+
+#define ANALOG_OUT_PIN      6
+#define MAX_IRRADIANCE      2000    // This is the value for the PWM output being Vcc. So 1000W/m2 is Vcc/2
+
+//#define DEBUG_DIY_IRR              // This is for debug messages - comment out for normal use
 #endif
 
 // Definitions for the DC Power Sensor (PZEM-003 and PZEM-017 both work with this code):

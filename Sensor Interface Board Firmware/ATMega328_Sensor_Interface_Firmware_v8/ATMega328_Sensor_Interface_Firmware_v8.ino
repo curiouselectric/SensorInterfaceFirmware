@@ -51,7 +51,7 @@
    Follow online instructions or use Arduino as ISP.
 
     Things to do:
-
+    26/11/2026  Sort out solar irradiance sensor DIY version.
 
     Done:
     DONE 16/6/2026 - Add I2C reading of Temp and Humidity sensor (AHT20 and BMP280). Read this whenever the averaging period is (1, 10 60, 600, 3600 seconds).
@@ -74,6 +74,19 @@
 #include "crc_check.h"
 #endif
 
+#ifdef SOLAR_IRRADIANCE_SENSOR
+// For the LM75 I2C temperature sensor:
+// https://github.com/jeremycole/Temperature_LM75_Derived
+#include <Temperature_LM75_Derived.h>
+// The Generic_LM75 class will provide 9-bit (±0.5°C) temperature for any
+// LM75-derived sensor. More specific classes may provide better resolution.
+Generic_LM75 temperature(0x48);
+//For the MCP3426 ADC I2C sensor:
+// https://github.com/stevemarple/MCP342x
+#include <MCP342x.h>
+// 0x68 is the default address for all MCP342x devices
+MCP342x adc = MCP342x(MCP_ADDRESS);
+#endif
 
 
 // ****** This is for the buttons button2 library used and needs to be installed ********
@@ -179,7 +192,7 @@ void ISR_PULSE_0() {
 
 
 void checkSensorData(int _channel_number) {
-  // This checks  the data for the particular channel number depedning upon the data send time:
+  // This checks  the data for the particular channel number depending upon the data send time:
   switch (my_sensor_data[_channel_number].data_send_time) {
     case 0:
       my_sensor_data[_channel_number].data_1s_holder += getSensorData(_channel_number);
@@ -243,7 +256,7 @@ float getSensorData(int _channel_number) {
   if (_channel_number == 0) {
     _data = pyr20SensorRS485.pyranInt;
   }
-#ifdef DEBUG_SOIL_MOISTURE
+#ifdef DEBUG_RS485_SENSOR
   Serial.print(F("SW: "));
   Serial.print(_data);
   Serial.print(F(" W/m2"));
@@ -325,6 +338,33 @@ float getSensorData(int _channel_number) {
   }
 #endif
 
+
+#ifdef SOLAR_IRRADIANCE_SENSOR
+  if (_channel_number == 0) {
+    // Check the sensor data
+    long _adcValue = 0;
+    MCP342x::Config status;
+    // Initiate a conversion; convertAndRead() will wait until it can be read
+    uint8_t err = adc.convertAndRead(MCP342x::channel1, MCP342x::oneShot,
+                                     MCP342x::resolution16, MCP342x::gain1,
+                                     1000000, _adcValue, status);
+    if (err) {
+// If there is an ADC error, highlight it and dont read the data into the unit
+#ifdef DEBUG_DIY_IRR
+      Serial.print(F("MCP ERR:"));
+      Serial.println(err);
+#endif
+      _adcValue = 99999;  // This is the error value
+    }
+    _data = (float)_adcValue;
+    // Conversion is applied in the 1 second data processing loop (not here)
+  }
+  if (_channel_number == 1) {
+    // We only read the temperature every second - also used for calibration (so need access to this value)
+    _data = (temperature.readTemperatureC());  // The value is a float
+  }
+#endif
+
   // Power OFF if we have checked all the channels and the power was switched on
   if ((_channel_number == NUM_CHANNELS - 1) && power_on_flag == true) {
     if (USE_RS485_POWER) {
@@ -388,6 +428,37 @@ void t1SCallback() {
         wind_vane_data.direction_array[y] = 0;
       }
 #endif
+
+#ifdef SOLAR_IRRADIANCE_SENSOR
+      // ******** Convert raw ADC reading into Irradiance ****************
+      if (j == 0) {
+        // We only do the conversion on the solar channel
+        // Here we want to convert the data into real irradiance:
+        // Values are large so its actually y = x/m +c conversion
+        my_sensor_data[j].data_1s = (my_sensor_data[j].data_1s / my_sensor_data[j].irradiance_conv_m) + my_sensor_data[j].irradiance_conv_c;
+
+        if (my_sensor_data[j].data_1s < 0) {
+          // Do not get negative irradiances! So set this to zero
+          my_sensor_data[j].data_1s = 0;
+        }
+        // ******* Apply temperature compensation? *************************
+        if (APPLY_TEMP_COMP == true) {
+          // Applying temperature compensation here:
+          float Adjust_percent = (my_sensor_data[1].data_1s - RATED_TEMP) * TEMP_COMP_VAL;
+          float Irradiance_tcomp = my_sensor_data[j].data_1s - (my_sensor_data[j].data_1s * (Adjust_percent / 100.0));
+          my_sensor_data[j].data_1s = Irradiance_tcomp;
+        }
+        // ****************** END Conversion *******************************
+
+        // ************* APPLY PROPRTIONAL ANALOG OUTPUT *******************
+        // Here we write the PWM to the output. from 0-255
+        float PWM_float = (256.0 * my_sensor_data[j].data_1s) / (float)MAX_IRRADIANCE;
+        analogWrite(ANALOG_OUT_PIN, (int)PWM_float);
+
+        // ********************* END ANALOG OUTPUT *************************
+      }
+#endif
+
       // Here we set the max and min for the data
       if (my_sensor_data[j].data_1s < my_sensor_data[j].data_min) {
         my_sensor_data[j].data_min = my_sensor_data[j].data_1s;
@@ -451,7 +522,6 @@ void t60SCallback() {
         my_sensor_data[j].data_600s_holder += my_sensor_data[j].data_60s;  // This is for the 600S averages
       }
     }
-
     // Here we want to check if we are regularly sending the data and send if needed:
     if (checkData.send_sensor_data == 2) {
       sendData(2);
@@ -556,7 +626,7 @@ void tap(Button2& btn) {
 #endif
         Serial.println(returnString);
       }
-      
+
       // ****** End of button press for datalogger
       if (wind_vane_data.vane_training_direction >= 8) {
         wind_vane_data.vane_training_direction = 0;
@@ -650,6 +720,12 @@ void setup() {
   // This is for constant output data
   checkData.send_sensor_data = EEPROM.read(EEPROM_SEND_DATA);
 
+  // Set the error control flag. If it hasn't been set to 0 or 1 yet, initialize it to 0 once.
+  if (EEPROM.read(ERROR_FLAG_LOCATION) == 0xFF) {
+    EEPROM.write(ERROR_FLAG_LOCATION, false);
+  }
+
+
   // Read in the digital pins to check the Unit ID
   // This reads in three digital pins to set the Unit ID
   // UNIT_ID is a 8 bit byte
@@ -734,6 +810,37 @@ void setup() {
   attachInterrupt(digitalPinToInterrupt(FREQ_PIN), ISR_PULSE_0, FALLING);
 #endif
 
+#ifdef SOLAR_IRRADIANCE_SENSOR
+
+  // Set the temperature to only read every TEMP_READ_S seconds (not really needed quicker than that)
+  my_sensor_data[1].data_send_time = TEMP_READ_S;  // 1 second reads for temperature
+
+  // Get the m and c wind speed conversion data - if it is NAN then set to simple values (for forst EEPROM save)
+  EEPROM.get(CONV_M_EEPROM_LOC, my_sensor_data[0].irradiance_conv_m);
+  if (isnan(my_sensor_data[0].irradiance_conv_m)) {
+    my_sensor_data[0].irradiance_conv_m = 1.0;
+    EEPROM.put(CONV_M_EEPROM_LOC, my_sensor_data[0].irradiance_conv_m);
+  }
+  EEPROM.get(CONV_C_EEPROM_LOC, my_sensor_data[0].irradiance_conv_c);
+  if (isnan(my_sensor_data[0].irradiance_conv_c)) {
+    my_sensor_data[0].irradiance_conv_c = 0.0;
+    EEPROM.put(CONV_C_EEPROM_LOC, my_sensor_data[0].irradiance_conv_c);
+  }
+#ifdef DEBUG_FLAG
+  // Show the m and c values to convert the wind speed
+  Serial.print(SENSOR_TYPE);
+  Serial.print(F("\tm:"));
+  Serial.print(my_sensor_data[0].irradiance_conv_m, 4);
+  Serial.print(F("\tc:"));
+  Serial.println(my_sensor_data[0].irradiance_conv_c, 2);
+#endif
+  // Set up the DAC Output for proportional anaog output
+  pinMode(ANALOG_OUT_PIN, OUTPUT);  // sets the ANALOG_OUT_PIN as output
+  analogWrite(ANALOG_OUT_PIN, 0);   // set PWM off
+#endif
+
+
+
 // Initialise for the different sensors:
 #if defined(PZEM_003_RS485_SENSOR) || defined(PZEM_017_RS485_SENSOR) || defined(PZEM_014_RS485_SENSOR) || defined(PZEM_016_RS485_SENSOR)
   my_sensor_data[0].data_send_time = DATA_READ_S;  // 10 second reads
@@ -798,7 +905,14 @@ void loop() {
 #else
     returnString += F("#");
 #endif
-    Serial.println(returnString);
+
+    // Here we check if we are sendinf error messages or no
+    if (checkData.error_flag && !EEPROM.read(ERROR_FLAG_LOCATION)) {
+      // if this is the case then dont send anything
+    } else {
+      // Otherwise return the string
+      Serial.println(returnString);
+    }
     inputString = "";
     stringComplete = false;
   }

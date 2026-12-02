@@ -146,6 +146,24 @@ String check_data::parseData(String &_inputString, byte _UNIT_ID, data_channel _
     return (_outputString);
   }
 
+  // Switch ON the errror messaging
+  if (_requestString.equals(F("ERRON"))) {
+    // Set the new error flag value:
+    // update() only writes if the stored value is not already 1
+    EEPROM.update(ERROR_FLAG_LOCATION, true);
+    _outputString += F("ERRON");
+    return (_outputString);
+  }
+
+  // Switch OFF the errror messaging
+  if (_requestString.equals(F("ERROFF"))) {
+    // Set the new error flag value:
+    // update() only writes if the stored value is not already 0
+    EEPROM.update(ERROR_FLAG_LOCATION, false);
+    _outputString += F("ERROFF");
+    return (_outputString);
+  }
+
   // Set Baud rate (change it)
   if (_requestString.indexOf(F("STBD")) >= 0) {
     // Check there is a digit, else return and error
@@ -372,8 +390,6 @@ String check_data::parseData(String &_inputString, byte _UNIT_ID, data_channel _
     return (_outputString);
   }
 
-
-
   if (_requestString.equals(F("WV"))) {
     // if we ask for "aaI0WV#" then it will return the wind vane data
     _outputString += F("WV");
@@ -424,7 +440,6 @@ String check_data::parseData(String &_inputString, byte _UNIT_ID, data_channel _
     end_index = _inputString.indexOf('c', start_index + 1);
     data_substring = _inputString.substring(start_index + 1, end_index);
     // Need to check if the data_substring is a number or not...
-    ;
 
     // isnan returns zero if its not a number
     if (!check_if_numer(data_substring)) {
@@ -452,6 +467,57 @@ String check_data::parseData(String &_inputString, byte _UNIT_ID, data_channel _
   }
 #endif
 
+#ifdef SOLAR_IRRADIANCE_SENSOR
+  if (_requestString.equals(F("IRCON"))) {
+    // if we ask for "aaI0IRCON?^^#" then it will return the wind speed conversion values
+    // Return conversion settings "aaI0STIRCONm123.4c567.89#"
+    _outputString += SENSOR_TYPE;
+    _outputString += F("CONm");
+    _outputString += String(_local_my_sensor_data[0].irradiance_conv_m, 4);
+    _outputString += F("c");
+    _outputString += String(_local_my_sensor_data[0].irradiance_conv_c, 2);
+    return (_outputString);
+  }
+
+  if (_requestString.indexOf(F("IRSET")) >= 0) {
+    // If we ask for "aaI0IRSETm123.4c567.89#" then it will set the conversion values for m and c
+    // So need to find the data between m & c and between c and #
+    // Then convert the data from string to a float
+    String data_substring;
+    int start_index;
+    int end_index;
+
+    start_index = _inputString.indexOf('m');
+    end_index = _inputString.indexOf('c', start_index + 1);
+    data_substring = _inputString.substring(start_index + 1, end_index);
+    // Need to check if the data_substring is a number or not...
+
+    // isnan returns zero if its not a number
+    if (!check_if_numer(data_substring)) {
+      // Check the data is a number - else return an error
+      return (FAIL_STRING + F("NaN"));
+    }
+    _local_my_sensor_data[0].irradiance_conv_m = data_substring.toFloat();
+    start_index = end_index;
+    end_index = _inputString.indexOf('?', start_index + 1);
+    data_substring = _inputString.substring(start_index + 1, end_index);
+
+    if (!check_if_numer(data_substring)) {
+      // Check the data is a number - else return an error
+      return (FAIL_STRING + F("NaN"));
+    }
+    _local_my_sensor_data[0].irradiance_conv_c = data_substring.toFloat();
+    // Store this data to EEPROM
+    EEPROM.put(CONV_M_EEPROM_LOC, _local_my_sensor_data[0].irradiance_conv_m);
+    EEPROM.put(CONV_C_EEPROM_LOC, _local_my_sensor_data[0].irradiance_conv_c);
+    _outputString += SENSOR_TYPE;
+    _outputString += F("SETm");
+    _outputString += String(_local_my_sensor_data[0].irradiance_conv_m, 4);
+    _outputString += F("c");
+    _outputString += String(_local_my_sensor_data[0].irradiance_conv_c, 2);
+    return (_outputString);
+  }
+#endif
 
   return (FAIL_STRING + F("CMD"));  // Command not recognised
 }
