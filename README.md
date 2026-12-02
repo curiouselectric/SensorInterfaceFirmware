@@ -472,4 +472,5 @@ You can alter this, but you would need to adjust the config.h file and the recom
 Version   |Date    |Main Changes     | Notes
 -------|-------|-------|----
 1.9    |4/11/2026     | Updated code for wind interface sensor.     | Added LF/CR ability. Sorted issue with min/max values. Sorted issue with vane training mode crashing
-1.10    |27/11/2026     | Updated code for DIY irradiance sensor.     | Combined code from prototype. Added DIY IRR functions. 
+1.10    |27/11/2026     | Updated code for DIY irradiance sensor.     | Combined code from prototype. Added DIY IRR functions.
+1.11    |2/12/2026     | Added error messaging on/off     | So units do not return code if multiple unit on same serial lines 
