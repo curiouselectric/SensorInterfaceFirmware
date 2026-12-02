@@ -214,6 +214,24 @@ Request: "aaI*ID?^^#"  The * value can be anything.
 
 Returns: "aaIXID:X?^^#"   // Where X is the device ID + CRC if requested
 
+## Switch on/off error messaging
+
+This command switches on or off the any failure messages from the device. This is needed if there is more than one interface on the serial lines, as a fail request will happen when the wrong ID is sent and this will confuse the messaging back from any other devices. By default the error message should be OFF.
+
+Request: "aaI*ERRON?^^#"  The * value is the device ID.
+
+Returns: "aaI*ERRON?^^#"   // Where * is the device ID + CRC if requested
+
+Request: "aaI*ERROFF?^^#"  The * value is the device ID.
+
+Returns: "aaI*ERROFF?^^#"   // Where * is the device ID + CRC if requested
+
+If you have more than one serial device on the serial line there are a few things you need to do. The Rx line from the controlling microcontroller must have a pull up resistor of value between 2.2K ohms and 4.7K ohms. Then to each of the Tx lines of the downstream interface boards you need a Schottky diode with the from the Rx of the controlling microcontroller (anode side) towards the Tx line of the downstream (cathode side). Like this:
+
+Rx of controller ->|- Tx of each interface board
+
+This allows the Tx to pull down the line, but does not block any other interface from doing the same.
+
 ## Request Data from ONE sensor parameter (including max and min):
 
 This firmware has been designed to read different sensors, including some sensors which have two or more different parameters (such as temperature, humidity and pressure). To do this each parameter is stored on a 'channel'. The number of channels and data returned will depend upon the sensor type. For example the soil moisture and temperature sensor will use channel 00 for the moisture reading and channel 01 for the temperature.
