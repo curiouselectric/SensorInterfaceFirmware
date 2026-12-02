@@ -220,11 +220,11 @@ This command switches on or off the any failure messages from the device. This i
 
 Request: "aaI*ERRON?^^#"  The * value is the device ID.
 
-Returns: "aaI*ERRON?^^#"   // Where * is the device ID + CRC if requested
+Returns: "aaI*ERRON#"   // Where * is the device ID 
 
 Request: "aaI*ERROFF?^^#"  The * value is the device ID.
 
-Returns: "aaI*ERROFF?^^#"   // Where * is the device ID + CRC if requested
+Returns: "aaI*ERROFF#"   // Where * is the device ID 
 
 If you have more than one serial device on the serial line there are a few things you need to do. The Rx line from the controlling microcontroller must have a pull up resistor of value between 2.2K ohms and 4.7K ohms. Then to each of the Tx lines of the downstream interface boards you need a Schottky diode with the from the Rx of the controlling microcontroller (anode side) towards the Tx line of the downstream (cathode side). Like this:
 
