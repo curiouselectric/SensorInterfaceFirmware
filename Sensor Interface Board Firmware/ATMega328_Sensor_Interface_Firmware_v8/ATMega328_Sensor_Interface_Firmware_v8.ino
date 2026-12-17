@@ -854,7 +854,6 @@ void setup() {
   myPzemSensor.begin();
 #endif
 
-
   // Set up Scheduler:
   runner.init();
   runner.addTask(t1);
@@ -870,6 +869,7 @@ void setup() {
   t60S.enable();
   t600S.enable();
   t3600S.enable();
+
 #ifdef DEBUG_FLAG
   Serial.println(F("TSK EN"));
 #endif

@@ -448,7 +448,7 @@ String check_data::parseData(String &_inputString, byte _UNIT_ID, data_channel _
     }
     _local_my_sensor_data[0].wind_speed_conv_m = data_substring.toFloat();
     start_index = end_index;
-    end_index = _inputString.indexOf('#', start_index + 1);
+    end_index = _inputString.indexOf('?', start_index + 1);
     data_substring = _inputString.substring(start_index + 1, end_index);
     if (!check_if_numer(data_substring)) {
       // Check the data is a number - else return an error

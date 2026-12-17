@@ -8,8 +8,8 @@
 
 //#define SOIL_MOISTURE_SENSOR      // For the solar moisture sensor
 //#define PAR_SENSOR                // For the PAR (Photosynthetically Active Radiation) sensor
-//#define WIND_SENSOR               // For the Wind Speed and Vane sensor
-#define SOLAR_IRRADIANCE_SENSOR   // For the DIY Solar Irradiance Sensor
+#define WIND_SENSOR               // For the Wind Speed and Vane sensor
+//#define SOLAR_IRRADIANCE_SENSOR   // For the DIY Solar Irradiance Sensor
 //#define SOLAR_RS485_SENSOR        // For the RS485 Solar Pyranometer (PYR-20)
 //#define PZEM_003_RS485_SENSOR     // For the Peacefair RS485 DC V/I/Power Sensor
 //#define PZEM_017_RS485_SENSOR       // For the Peacefair RS485 DC V/I/Power Sensor (external Current Sensor)
@@ -17,10 +17,10 @@
 //#define PZEM_016_RS485_SENSOR     // For the Peacefair RS485 AC V/I/Power Sensor (external Current Sensor)
 
 // Hardware Definitions
-#define SOFTWARE_VERSION "1.10"  // Defines which version of software - to control updates if needed
+#define SOFTWARE_VERSION "1.12"  // Defines which version of software - to control updates if needed
 
 // I2C Devices:
-//#define I2C_TEMP_HUMID  // set this if there is an I2C sensor attached for temperature and humidity (comment out if its not available)
+#define I2C_TEMP_HUMID  // set this if there is an I2C sensor attached for temperature and humidity (comment out if its not available)
 
 // Pin Allocations:
 #define LED0_PIN 7  // Indication LED
