@@ -475,3 +475,4 @@ Version   |Date    |Main Changes     | Notes
 1.10    |27/11/2026     | Updated code for DIY irradiance sensor.     | Combined code from prototype. Added DIY IRR functions.
 1.11    |2/12/2026     | Added error messaging on/off     | So units do not return code if multiple unit on same serial lines 
 1.12    |17/12/2026     | Sorted m/c conversion problem     | End character is a ? (previous looked for #)
+1.13    |18/12/2026     | Added ADC board as option     | For the DIY datalogger
