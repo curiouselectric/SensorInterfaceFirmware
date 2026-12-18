@@ -82,3 +82,18 @@ byte check_unit_id(byte _unit_id) {
   bitWrite(_unit_id, 2, !digitalRead(GPIO_ID2));
   return (_unit_id);
 }
+
+#ifdef DIY_LOGGER_SENSOR
+int16_t getTemperature()
+{
+  Wire.requestFrom(TMP102_ADDRESS, 2);
+
+  byte MSB = Wire.read();
+  byte LSB = Wire.read();
+  //it's a 12bit int, using two's compliment for negative
+  int TemperatureSum = ((MSB << 8) | LSB) >> 4;
+  float celsius = TemperatureSum * 0.0625;
+  
+  return (int16_t)celsius;
+}
+#endif

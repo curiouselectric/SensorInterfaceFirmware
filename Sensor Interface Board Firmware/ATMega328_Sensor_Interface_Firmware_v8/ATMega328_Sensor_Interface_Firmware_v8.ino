@@ -89,6 +89,15 @@ MCP342x adc = MCP342x(MCP_ADDRESS);
 #endif
 
 
+#ifdef DIY_LOGGER_SENSOR
+// ****** This is for the ADS1115 - Adafruit Library used ********
+// https://github.com/adafruit/Adafruit_ADS1X15
+//#include <Adafruit_ADS1015.h>   // OLD version of library!!
+#include <Adafruit_ADS1X15.h>
+Adafruit_ADS1115 ads; /* Use this for the 16-bit version */
+//Adafruit_ADS1015 ads;     /* Use this for the 12-bit version */
+#endif
+
 // ****** This is for the buttons button2 library used and needs to be installed ********
 // https://github.com/LennartHennigs/Button2
 Button2 buttonA = Button2(SWA_PIN);
@@ -364,6 +373,20 @@ float getSensorData(int _channel_number) {
     _data = (temperature.readTemperatureC());  // The value is a float
   }
 #endif
+
+#ifdef DIY_LOGGER_SENSOR
+  if (_channel_number == 0) {
+    // Check the temperature sensor data
+    _data = getTemperature();
+  } else {
+    // We only read the temperature every second - also used for calibration (so need access to this value)
+    _data = ads.readADC_SingleEnded(_channel_number - CHANNEL_OFFSET);
+  }
+#ifdef DEBUG_DIY_SENSOR
+  //Serial.print(F("DIY_SENSOR"));
+#endif
+#endif
+
 
   // Power OFF if we have checked all the channels and the power was switched on
   if ((_channel_number == NUM_CHANNELS - 1) && power_on_flag == true) {
@@ -852,6 +875,24 @@ void setup() {
   my_sensor_data[5].data_send_time = DATA_READ_S;
 #endif
   myPzemSensor.begin();
+#endif
+
+
+#ifdef DIY_LOGGER_SENSOR
+
+  // Sort out the ADC
+
+  if (!ads.begin()) {
+#ifdef DEBUG_FLAG
+    Serial.println(F("ADC Fail"));
+#endif
+  } else {
+#ifdef DEBUG_FLAG
+    Serial.println(F("ADC OK"));
+#endif
+  }
+
+
 #endif
 
   // Set up Scheduler:

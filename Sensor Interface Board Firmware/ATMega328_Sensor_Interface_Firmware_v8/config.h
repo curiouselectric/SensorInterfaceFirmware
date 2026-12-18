@@ -8,28 +8,36 @@
 
 //#define SOIL_MOISTURE_SENSOR      // For the solar moisture sensor
 //#define PAR_SENSOR                // For the PAR (Photosynthetically Active Radiation) sensor
-#define WIND_SENSOR               // For the Wind Speed and Vane sensor
-//#define SOLAR_IRRADIANCE_SENSOR   // For the DIY Solar Irradiance Sensor
+//#define WIND_SENSOR               // For the Wind Speed and Vane sensor
+#define SOLAR_IRRADIANCE_SENSOR   // For the DIY Solar Irradiance Sensor
 //#define SOLAR_RS485_SENSOR        // For the RS485 Solar Pyranometer (PYR-20)
 //#define PZEM_003_RS485_SENSOR     // For the Peacefair RS485 DC V/I/Power Sensor
 //#define PZEM_017_RS485_SENSOR       // For the Peacefair RS485 DC V/I/Power Sensor (external Current Sensor)
 //#define PZEM_014_RS485_SENSOR     // For the Peacefair RS485 AC V/I/Power Sensor
 //#define PZEM_016_RS485_SENSOR     // For the Peacefair RS485 AC V/I/Power Sensor (external Current Sensor)
+//#define DIY_LOGGER_SENSOR         // For an attached sensor board for the DIY logger with 4 x ADC inputs
 
 // Hardware Definitions
-#define SOFTWARE_VERSION "1.12"  // Defines which version of software - to control updates if needed
+#define SOFTWARE_VERSION "1.13"  // Defines which version of software - to control updates if needed
 
 // I2C Devices:
-#define I2C_TEMP_HUMID  // set this if there is an I2C sensor attached for temperature and humidity (comment out if its not available)
+//#define I2C_TEMP_HUMID  // set this if there is an I2C sensor attached for temperature and humidity (comment out if its not available)
 
 // Pin Allocations:
 #define LED0_PIN 7  // Indication LED
 #define SWA_PIN 8   // On board user switch (can also be called by serial command)
 
+
+#ifdef DIY_LOGGER_SENSOR 
+#define RS485_PWR_PIN 6       // This is a power output for the RS485 port
+#define RS485_TX_PIN 5        // This is a Tx (out) for the RS485 port
+#define RS485_RX_PIN 4        // This is a Rx (in) for the RS485 port
+
+#else 
 #define RS485_PWR_PIN 4       // This is a power output for the RS485 port
 #define RS485_TX_PIN 3        // This is a Tx (out) for the RS485 port
 #define RS485_RX_PIN 2        // This is a Rx (in) for the RS485 port
-
+#endif
 // Timer functions:
 #define POWER_SETTLE_TIME 50  // Time in mS to wait after power is applied before sending serial data and time to wait after data set before switching off power.
 #define LED_FLASH_TIME 5000  // time in mS between LED flashes in normal operation
@@ -149,6 +157,23 @@ const String FAIL_STRING = "aaFAIL";
 
 //#define DEBUG_DIY_IRR              // This is for debug messages - comment out for normal use
 #endif
+
+#ifdef DIY_LOGGER_SENSOR
+// This is for the sensor attached to the DIY logger board
+#define NUM_CHANNELS        5       // This will depends upon the sensor - this holds the board temperature data (0) and the four ADC readings (1,2,3,4)
+#define SENSOR_TYPE         "DY"    // DiY Logger unit
+#define USE_RS485_POWER     false   // Not using the RS485
+#define ADC_ADDRESS         0x48    // Address of the I2C ADC connected to the PCB
+#define PCB_TEMP_CHANNEL    0
+#define CHANNEL_OFFSET      1
+// This is for the TMP102 temperature sensor
+#define TMP102_ADDRESS 0x4B
+#define DEBUG_DIY_SENSOR            // Turns on/off error messages
+
+#endif
+
+
+
 
 // Definitions for the DC Power Sensor (PZEM-003 and PZEM-017 both work with this code):
 #if defined(PZEM_003_RS485_SENSOR) ||  defined(PZEM_017_RS485_SENSOR) ||  defined(PZEM_014_RS485_SENSOR ) ||  defined(PZEM_016_RS485_SENSOR)
